@@ -1,6 +1,7 @@
 import express from "express";
 import morgan from "morgan";
 import cors from "cors";
+import { conectarDB } from "./database/db.js";
 
 const app = express();
 const PORT = 3000; 
@@ -9,6 +10,8 @@ const PORT = 3000;
 app.use(express.json()); 
 app.use(morgan("dev"));
 app.use(cors());
+
+conectarDB();
 
 
 
