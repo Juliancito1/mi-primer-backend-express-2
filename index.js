@@ -2,6 +2,7 @@ import express from "express";
 import morgan from "morgan";
 import cors from "cors";
 import { conectarDB } from "./database/db.js";
+import { Usuario } from "./models/User.schema.js";
 
 const app = express();
 const PORT = process.env.PORT || 3001; 
@@ -12,7 +13,6 @@ app.use(morgan("dev"));
 app.use(cors());
 
 conectarDB();
-
 
 
 app.get("/", (req, res) => {
