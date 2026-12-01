@@ -3,6 +3,7 @@ import morgan from "morgan";
 import cors from "cors";
 import { conectarDB } from "./database/db.js";
 import { Usuario } from "./models/User.schema.js";
+import userRoutes from "./routes/user.routes.js";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -29,24 +30,8 @@ app.get("/productos", (req, res) => {
   // });
 });
 
-app.post("/api/usuarios", async (req, res) => {
-
-  const {nombre, email, password} = req.body
-
-
-  console.log(nombre)
-  console.log(email)
-  console.log(password)
-  
-
-  const nuevoUsuario = await Usuario.create({
-    nombre,
-    email,
-    password
-  });
-
-  res.json({ message: "Usuario creado con éxito", nuevoUsuario });
-});
+//Usamos la ruta de usuario
+app.use("/api/usuarios", userRoutes)
 
 app.listen(PORT, () => {
   console.log(`Servidor escuchando desde el puerto ${PORT}`);
