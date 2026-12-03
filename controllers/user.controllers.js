@@ -1,42 +1,74 @@
 import { Usuario } from "../models/User.schema.js";
 
-
 export const registerUser = async (req, res) => {
-  const {nombre, email, password} = req.body
+  try {
+    const { nombre, email, password } = req.body;
 
+    if (!nombre || !email || !password) {
+      return res
+        .status(400)
+        .json({ message: "Todos los campos son obligatorios" });
+    }
 
-  if(!nombre || !email || !password){
-    return res.status(400).json({message: "Todos los campos son obligatorios"});
-  } 
+    const usuarioExiste = await Usuario.findOne({ email });
 
-  const usuarioExiste = await Usuario.findOne({email});
-  
-  if(usuarioExiste){
-    res.status(409).json({message: "Email ya registrado, por favor ingrese otro"});
+    if (usuarioExiste) {
+      res
+        .status(409)
+        .json({ message: "Email ya registrado, por favor ingrese otro" });
+    }
+
+    const nuevoUsuario = await Usuario.create({
+      nombre,
+      email,
+      password,
+    });
+
+    res.status(201).json({ message: "Usuario creado con éxito", nuevoUsuario });
+  } catch (error) {
+    console.error("Error en registro:", error);
+
+    // Detectar si el email ya existe
+    if (error.code === 11000) {
+      return res.status(409).json({
+        mensaje: "El email ya está registrado",
+      });
+    }
+
+    // Detectar errores de validación de Mongoose
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        mensaje: "Los datos enviados no son válidos",
+      });
+    }
+
+    res.status(500).json({
+      mensaje: "Error interno al procesar el registro",
+    });
   }
-  
-
-  const nuevoUsuario = await Usuario.create({
-    nombre,
-    email,
-    password
-  });
-
-  res.status(201).json({message: "Usuario creado con éxito", nuevoUsuario})
-}
+};
 
 export const getAllUsers = async (req, res) => {
-  const usuarios = await Usuario.find().select("-password");
-  res.json(usuarios);
-}
+  try {
+    const usuarios = await Usuario.find().select("-password");
+    res.json(usuarios);
+  } catch (error) {
+    res.status(500).json({ message: "Error al obtener los usuarios" });
+  }
+};
 
 export const getUserById = async (req, res) => {
-  const usuario = await Usuario.findById(req.params.id).select("-password");
-  
-    if(!usuario) return res.status(404).json({message: "Usuario no encontrado"});
-  
+  try {
+    const usuario = await Usuario.findById(req.params.id).select("-password");
+
+    if (!usuario)
+      return res.status(404).json({ message: "Usuario no encontrado" });
+
     res.json({
       message: "Usuario encontrado",
-      usuario
-    })
-}
+      usuario,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Error al obtener el usuario" });
+  }
+};
