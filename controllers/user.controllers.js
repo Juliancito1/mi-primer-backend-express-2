@@ -1,4 +1,6 @@
 import { Usuario } from "../models/User.schema.js";
+import { randomInt } from "node:crypto";
+import { transporter } from "../utils/mailer.js";
 
 export const registerUser = async (req, res) => {
   try {
@@ -18,10 +20,23 @@ export const registerUser = async (req, res) => {
         .json({ message: "Email ya registrado, por favor ingrese otro" });
     }
 
+    const codigoVerificacion = randomInt(100000, 999999).toString();
+
+    const fechaExpiracion = new Date() + 15 * 60 * 1000; // 15 minutos en milisegundos
+
     const nuevoUsuario = await Usuario.create({
       nombre,
       email,
       password,
+      verificationCode: codigoVerificacion,
+      verificationExpiration: fechaExpiracion,
+    });
+
+    await transporter.sendMail({
+      from: process.env.EMAIL_FROM,
+      to: nuevoUsuario.email,
+      subject: "Verificación de cuenta",
+      text: `Tu código de verificación es: ${codigoVerificacion}. Este código expirará en 15 minutos.`,
     });
 
     res.status(201).json({ message: "Usuario creado con éxito", nuevoUsuario });
@@ -88,12 +103,13 @@ export const deleteUserById = async (req, res) => {
 
 export const updateUserById = async (req, res) => {
   try {
-    const {nombre, email, password} = req.body;
+    const { nombre, email, password } = req.body;
 
-    const usuario = await Usuario.findByIdAndUpdate(
-      req.params.id,
-      { nombre, email, password},
-    )
+    const usuario = await Usuario.findByIdAndUpdate(req.params.id, {
+      nombre,
+      email,
+      password,
+    });
 
     if (!usuario)
       return res.status(404).json({ message: "Usuario no encontrado" });
@@ -102,4 +118,4 @@ export const updateUserById = async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: "Error al actualizar el usuario" });
   }
-}
+};

@@ -5,6 +5,9 @@ const userSchema = new mongoose.Schema({
   nombre: {type: String, required: true},
   email: {type: String, required: true, unique: true},
   password: {type: String, required: true},
+  isVerified: {type: Boolean, default: false},
+  verificationCode: {type: String},
+  verificationExpiration: {type: Date},
 });
 
 userSchema.pre('save', async function(){
