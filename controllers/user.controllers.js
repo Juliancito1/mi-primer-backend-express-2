@@ -85,3 +85,21 @@ export const deleteUserById = async (req, res) => {
     res.status(500).json({ message: "Error al eliminar el usuario" });
   }
 };
+
+export const updateUserById = async (req, res) => {
+  try {
+    const {nombre, email, password} = req.body;
+
+    const usuario = await Usuario.findByIdAndUpdate(
+      req.params.id,
+      { nombre, email, password},
+    )
+
+    if (!usuario)
+      return res.status(404).json({ message: "Usuario no encontrado" });
+
+    res.json({ message: "Usuario actualizado con éxito", usuario });
+  } catch (error) {
+    res.status(500).json({ message: "Error al actualizar el usuario" });
+  }
+}

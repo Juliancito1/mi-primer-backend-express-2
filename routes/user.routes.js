@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { deleteUserById, getAllUsers, getUserById, registerUser } from "../controllers/user.controllers.js";
+import { deleteUserById, getAllUsers, getUserById, registerUser, updateUserById } from "../controllers/user.controllers.js";
 
 const router = Router();
 
@@ -14,7 +14,7 @@ router.get("/:id", getUserById);
 router.post("/crearUsuario", registerUser)
 
 // Ruta para actualizar un usuario por su ID
-
+router.put("/:id", updateUserById)
 // Ruta para eliminar un usuario por su ID
 router.delete("/:id", deleteUserById)
 
