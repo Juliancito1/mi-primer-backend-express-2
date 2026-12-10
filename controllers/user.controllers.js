@@ -1,6 +1,7 @@
 import { Usuario } from "../models/User.schema.js";
 import { randomInt } from "node:crypto";
 import { transporter } from "../utils/mailer.js";
+import { emailDesign } from "../utils/emailDesign.js";
 
 export const registerUser = async (req, res) => {
   try {
@@ -22,7 +23,7 @@ export const registerUser = async (req, res) => {
 
     const codigoVerificacion = randomInt(100000, 999999).toString();
 
-    const fechaExpiracion = new Date() + 15 * 60 * 1000; // 15 minutos en milisegundos
+    const fechaExpiracion = new Date(Date.now() + 15 * 60 * 1000);
 
     const nuevoUsuario = await Usuario.create({
       nombre,
@@ -37,9 +38,10 @@ export const registerUser = async (req, res) => {
       to: nuevoUsuario.email,
       subject: "Verificación de cuenta",
       text: `Tu código de verificación es: ${codigoVerificacion}. Este código expirará en 15 minutos.`,
+      html: emailDesign(codigoVerificacion),
     });
 
-    res.status(201).json({ message: "Usuario creado con éxito", nuevoUsuario });
+    res.status(201).json({ message: "Usuario creado con éxito, por favor verifica tu correo electrónico", nuevoUsuario });
   } catch (error) {
     console.error("Error en registro:", error);
 
@@ -118,4 +120,55 @@ export const updateUserById = async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: "Error al actualizar el usuario" });
   }
+};
+
+export const verifyUser = async (req, res) => {
+  const { email, verificationCode } = req.body;
+
+  if (!email || !verificationCode) {
+    return res
+      .status(400)
+      .json({ message: "Email y código de verificación son obligatorios" });
+  }
+
+  try {
+    const usuario = await Usuario.findOne({email});
+
+    if(!usuario){
+      return res.status(404).json({message: "Usuario no encontrado"});
+    }
+
+    if (usuario.isVerified) {
+      return res.status(400).json({
+        mensaje: 'La cuenta ya está verificada'
+      });
+    }
+
+    if (usuario.verificationCode !== verificationCode) {
+      return res.status(400).json({
+        mensaje: 'El código de verificación es incorrecto'
+      });
+    }
+
+    if (
+      !usuario.verificationExpiration ||
+      usuario.verificationExpiration.getTime() <= Date.now()
+    ) {
+      return res.status(400).json({
+        mensaje: 'El código de verificación ha vencido'
+      });
+    }
+
+    usuario.isVerified = true;
+    usuario.verificationCode = null;
+    usuario.verificationExpiration = null;
+
+    await usuario.save();
+
+    res.json({message: "Usuario verificado con éxito"});
+
+  } catch (error) {
+    res.status(500).json({message: "Error al verificar el usuario"});
+  }
+
 };
