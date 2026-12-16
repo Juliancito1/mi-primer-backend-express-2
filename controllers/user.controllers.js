@@ -2,6 +2,8 @@ import { Usuario } from "../models/User.schema.js";
 import { randomInt } from "node:crypto";
 import { transporter } from "../utils/mailer.js";
 import { emailDesign } from "../utils/emailDesign.js";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 
 export const registerUser = async (req, res) => {
   try {
@@ -41,7 +43,11 @@ export const registerUser = async (req, res) => {
       html: emailDesign(codigoVerificacion),
     });
 
-    res.status(201).json({ message: "Usuario creado con éxito, por favor verifica tu correo electrónico", nuevoUsuario });
+    res.status(201).json({
+      message:
+        "Usuario creado con éxito, por favor verifica tu correo electrónico",
+      nuevoUsuario,
+    });
   } catch (error) {
     console.error("Error en registro:", error);
 
@@ -132,21 +138,21 @@ export const verifyUser = async (req, res) => {
   }
 
   try {
-    const usuario = await Usuario.findOne({email});
+    const usuario = await Usuario.findOne({ email });
 
-    if(!usuario){
-      return res.status(404).json({message: "Usuario no encontrado"});
+    if (!usuario) {
+      return res.status(404).json({ message: "Usuario no encontrado" });
     }
 
     if (usuario.isVerified) {
       return res.status(400).json({
-        mensaje: 'La cuenta ya está verificada'
+        mensaje: "La cuenta ya está verificada",
       });
     }
 
     if (usuario.verificationCode !== verificationCode) {
       return res.status(400).json({
-        mensaje: 'El código de verificación es incorrecto'
+        mensaje: "El código de verificación es incorrecto",
       });
     }
 
@@ -155,7 +161,7 @@ export const verifyUser = async (req, res) => {
       usuario.verificationExpiration.getTime() <= Date.now()
     ) {
       return res.status(400).json({
-        mensaje: 'El código de verificación ha vencido'
+        mensaje: "El código de verificación ha vencido",
       });
     }
 
@@ -165,10 +171,52 @@ export const verifyUser = async (req, res) => {
 
     await usuario.save();
 
-    res.json({message: "Usuario verificado con éxito"});
-
+    res.json({ message: "Usuario verificado con éxito" });
   } catch (error) {
-    res.status(500).json({message: "Error al verificar el usuario"});
+    res.status(500).json({ message: "Error al verificar el usuario" });
   }
+};
 
+export const login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const user = await Usuario.findOne({ email });
+
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({
+        mensaje: "Credenciales inválidas",
+      });
+    }
+
+    if(!user.isVerified){
+      return res.status(403).json({
+        mensaje: "Usuario no verificado. Por favor, verifica tu cuenta antes de iniciar sesión.",
+      });
+    }
+
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "1h",
+    });
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 3600000, // 1 hora
+    });
+
+    return res.status(200).json({
+      mensaje: "Login exitoso",
+      usuario: {
+        nombre: user.nombre,
+        email: user.email,
+      },
+    });
+  } catch (error) {
+    console.error("Error en login: ", error);
+    return res.status(500).json({
+      mensaje: "Error interno al procesar el login",
+    });
+  }
 };

@@ -4,6 +4,7 @@ import cors from "cors";
 import { conectarDB } from "./database/db.js";
 import { Usuario } from "./models/User.schema.js";
 import userRoutes from "./routes/user.routes.js";
+import cookieParser from "cookie-parser";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -11,6 +12,7 @@ const PORT = process.env.PORT || 3001;
 app.use(express.json());
 app.use(morgan("dev"));
 app.use(cors());
+app.use(cookieParser());
 
 conectarDB();
 
