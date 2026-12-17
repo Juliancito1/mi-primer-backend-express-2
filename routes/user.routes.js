@@ -4,7 +4,6 @@ import {
   getAllUsers,
   getProfile,
   getUserById,
-  login,
   registerUser,
   updateUserById,
   verifyUser,
@@ -22,8 +21,6 @@ router.get("/:id", getUserById);
 
 // Ruta para crear un Usuario
 router.post("/crearUsuario", registerUser);
-// Ruta para el login de un Usuario
-router.post("/login", login);
 
 // Ruta para actualizar un usuario por su ID
 router.put("/:id", updateUserById);
