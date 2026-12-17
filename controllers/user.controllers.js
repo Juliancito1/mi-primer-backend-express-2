@@ -220,3 +220,12 @@ export const login = async (req, res) => {
     });
   }
 };
+
+export const getProfile = async (req,res) => {
+  try {
+    const user = req.user;
+    res.json({ message: "Perfil del usuario", usuario: user });
+  } catch (error) {
+    res.status(500).json({ message: "Error al obtener el perfil del usuario" });
+  }
+}
