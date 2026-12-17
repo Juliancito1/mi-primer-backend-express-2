@@ -223,8 +223,14 @@ export const login = async (req, res) => {
 
 export const getProfile = async (req,res) => {
   try {
-    const user = req.user;
-    res.json({ message: "Perfil del usuario", usuario: user });
+    const id = req.user.id;
+    const user = await Usuario.findById(id).select("-password");
+
+    if(!user){
+      return res.status(404).json({message: "Usuario no encontrado"});
+    }
+
+    res.status(200).json({message: "Usuario autenticado", usuario: user});
   } catch (error) {
     res.status(500).json({ message: "Error al obtener el perfil del usuario" });
   }
