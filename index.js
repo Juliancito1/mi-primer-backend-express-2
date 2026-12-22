@@ -5,6 +5,7 @@ import { conectarDB } from "./database/db.js";
 import { Usuario } from "./models/User.schema.js";
 import userRoutes from "./routes/user.routes.js";
 import authRoutes from "./routes/auth.routes.js";
+import categoryRoutes from "./routes/category.routes.js";
 import cookieParser from "cookie-parser";
 
 const app = express();
@@ -36,6 +37,7 @@ app.get("/productos", (req, res) => {
 //Usamos la ruta de usuario
 app.use("/api/usuarios", userRoutes)
 app.use("/api/auth", authRoutes);
+app.use("/api/categorias", categoryRoutes)
 
 app.listen(PORT, () => {
   console.log(`Servidor escuchando desde el puerto ${PORT}`);
