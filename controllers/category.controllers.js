@@ -14,7 +14,6 @@ export const createCategory = async (req, res) => {
     res
       .status(201)
       .json({ message: "Categoria creada con éxito", category: newCategory });
-      
   } catch (error) {
     if (error.code === 11000) {
       return res.status(409).json({
@@ -35,4 +34,37 @@ export const getCategories = async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: "Error al obtener las categorías" });
   }
-}
+};
+
+export const updateCategory = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { nombre, descripcion } = req.body;
+
+    const updatedCategory = await Category.findByIdAndUpdate(
+      id,
+      { nombre, descripcion },
+      { new: true, runValidators: true },
+    );
+
+    if (!updatedCategory) {
+      return res.status(404).json({ message: "Categoría no encontrada" });
+    }
+
+    res
+      .status(200)
+      .json({ message: "Categoría actualizada", category: updatedCategory });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res
+        .status(409)
+        .json({ message: "Ya existe una categoría con ese nombre" });
+    }
+    res
+      .status(500)
+      .json({
+        message: "Error al actualizar la categoría",
+        error: error.message,
+      });
+  }
+};
