@@ -27,3 +27,12 @@ export const createCategory = async (req, res) => {
       .json({ message: "Error al crear la categoría", error: error.message });
   }
 };
+
+export const getCategories = async (req, res) => {
+  try {
+    const categories = await Category.find();
+    res.status(200).json({ categories });
+  } catch (error) {
+    res.status(500).json({ message: "Error al obtener las categorías" });
+  }
+}
