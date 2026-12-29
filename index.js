@@ -34,6 +34,8 @@ app.get("/productos", (req, res) => {
   // });
 });
 
+// await Usuario.updateMany({}, { $set: { role: 'user'}}); Utilizamos esta función para actualizar los usuarios que ya habían sido creados y agregarles el rol de 'user' 
+
 //Usamos la ruta de usuario
 app.use("/api/usuarios", userRoutes)
 app.use("/api/auth", authRoutes);
